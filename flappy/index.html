@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Flappy — Game Template</title>
+<style>
+body{margin:0;background:#0c4a6e;color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{margin:12px 0 4px}
+canvas{background:linear-gradient(#38bdf8,#bae6fd);border:3px solid #fff;border-radius:10px;max-width:94vw;height:auto;touch-action:none}
+</style></head><body>
+<h1>🐤 Flappy</h1>
+<canvas id="game" width="400" height="512"></canvas>
+<p>Tap, click or press Space to flap. Fly through the gaps!</p>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');
+let bird,pipes,score,frame,state; // state: ready | play | over
+function reset(){bird={y:240,v:0};pipes=[];score=0;frame=0;state='ready';}
+function flap(){if(state==='ready')state='play';
+ if(state==='over'){reset();return;} bird.v=-8.5;}
+function step(){frame++;
+ if(state==='play'){bird.v+=0.45;bird.y+=bird.v;
+  if(frame%95===0)pipes.push({x:400,gap:110+Math.random()*260,passed:false});
+  pipes.forEach(p=>{p.x-=2.6;
+   if(!p.passed&&p.x<60){p.passed=true;score++;}
+   if(p.x<86&&p.x+64>60&&(bird.y-14<p.gap||bird.y+14>p.gap+130))state='over';});
+  pipes=pipes.filter(p=>p.x>-70);
+  if(bird.y>498||bird.y<0)state='over';}
+ draw();requestAnimationFrame(step);}
+function draw(){x.clearRect(0,0,400,512);
+ x.fillStyle='#22c55e';x.fillRect(0,498,400,14);
+ pipes.forEach(p=>{x.fillStyle='#16a34a';
+  x.fillRect(p.x,0,64,p.gap);x.fillRect(p.x,p.gap+130,64,512-p.gap-130);
+  x.fillStyle='#15803d';x.fillRect(p.x-3,p.gap-24,70,24);
+  x.fillRect(p.x-3,p.gap+130,70,24);});
+ x.font='34px Arial';x.textAlign='center';x.fillText('🐤',72,bird.y+12);
+ x.fillStyle='#fff';x.font='bold 40px Arial';
+ x.strokeStyle='#0369a1';x.lineWidth=5;
+ x.strokeText(score,200,60);x.fillText(score,200,60);
+ x.font='bold 24px Arial';
+ if(state==='ready')x.fillText('Tap to start!',200,300);
+ if(state==='over'){x.fillText('Game Over — Score '+score,200,240);
+  x.font='20px Arial';x.fillText('Tap to play again',200,280);}}
+c.addEventListener('pointerdown',flap);
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();flap();}});
+reset();step();
+</script></body></html>

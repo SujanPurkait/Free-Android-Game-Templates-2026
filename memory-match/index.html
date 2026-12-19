@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Match — Game Template</title>
+<style>
+body{margin:0;background:#312e81;color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{margin:14px 0 4px} #info{font-size:19px;margin:8px}
+#board{display:grid;grid-template-columns:repeat(4,76px);gap:10px;justify-content:center;margin:14px auto}
+.card{width:76px;height:96px;font-size:42px;border-radius:12px;border:0;cursor:pointer;
+ background:linear-gradient(145deg,#6366f1,#4338ca);color:#fff;transition:transform .25s}
+.card.open{background:#fff;transform:rotateY(180deg)}
+.card.done{background:#bbf7d0;cursor:default}
+button{background:#f59e0b;border:0;padding:10px 22px;font-size:17px;border-radius:8px;cursor:pointer}
+</style></head><body>
+<h1>🧠 Memory Match</h1><div id="info">Moves: 0 · Pairs: 0/8</div>
+<div id="board"></div>
+<button onclick="start()">🔄 New Game</button>
+<p>Tap two cards. Match all 8 pairs in as few moves as you can!</p>
+<script>
+const icons=['🍎','🍌','🍇','🍓','🍊','🍍','🥝','🍒'];
+let first=null,lock=false,moves=0,pairs=0;
+function start(){first=null;lock=false;moves=0;pairs=0;update();
+ const deck=[...icons,...icons].sort(()=>Math.random()-.5);
+ const board=document.getElementById('board');board.innerHTML='';
+ deck.forEach(icon=>{const b=document.createElement('button');
+  b.className='card';b.textContent='❓';b.dataset.icon=icon;
+  b.onclick=()=>flip(b);board.appendChild(b);});}
+function update(){document.getElementById('info').textContent=
+ `Moves: ${moves} · Pairs: ${pairs}/8`+(pairs===8?' · 🎉 You win!':'');}
+function flip(card){if(lock||card.classList.contains('open'))return;
+ card.classList.add('open');card.textContent=card.dataset.icon;
+ if(!first){first=card;return;}
+ moves++;const a=first;first=null;
+ if(a.dataset.icon===card.dataset.icon){a.classList.add('done');
+  card.classList.add('done');pairs++;update();}
+ else{lock=true;setTimeout(()=>{[a,card].forEach(c=>{
+   c.classList.remove('open');c.textContent='❓';});lock=false;},750);update();}}
+start();
+</script></body></html>

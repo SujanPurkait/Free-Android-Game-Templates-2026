@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tic Tac Toe — Game Template</title>
+<style>
+body{margin:0;background:#500724;color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{margin:14px 0 4px} #info{font-size:20px;margin:10px;min-height:26px}
+#board{display:grid;grid-template-columns:repeat(3,96px);gap:10px;justify-content:center}
+.cell{width:96px;height:96px;font-size:52px;font-weight:bold;border:0;border-radius:14px;
+ background:#fff;color:#be185d;cursor:pointer}
+.cell.o{color:#0369a1}.cell.win{background:#bbf7d0}
+button{background:#f59e0b;border:0;padding:10px 22px;font-size:17px;border-radius:8px;cursor:pointer;margin:16px}
+</style></head><body>
+<h1>❌ Tic Tac Toe ⭕</h1><div id="info">Your turn (X)</div>
+<div id="board"></div>
+<button onclick="start()">🔄 New Game</button>
+<p>You are X. The computer plays O — can you beat it?</p>
+<script>
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board,over;
+function start(){board=Array(9).fill('');over=false;render('Your turn (X)');}
+function winner(b){for(const l of lines)
+ if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return{w:b[l[0]],line:l};
+ return b.every(v=>v)?{w:'draw'}:null;}
+function render(text,winLine=[]){document.getElementById('info').textContent=text;
+ const el=document.getElementById('board');el.innerHTML='';
+ board.forEach((v,i)=>{const b=document.createElement('button');
+  b.className='cell'+(v==='O'?' o':'')+(winLine.includes(i)?' win':'');
+  b.textContent=v;b.onclick=()=>play(i);el.appendChild(b);});}
+function finish(){const r=winner(board);if(!r)return false;over=true;
+ render(r.w==='draw'?'🤝 Draw!':(r.w==='X'?'🎉 You win!':'🤖 Computer wins!'),
+  r.line||[]);return true;}
+function play(i){if(over||board[i])return;board[i]='X';
+ if(finish())return;render('Computer thinking…');
+ setTimeout(()=>{board[bestMove()]='O';
+  if(!finish())render('Your turn (X)');},350);}
+function bestMove(){ // win if possible, block if needed, else centre/corner
+ const tryMark=m=>{for(let i=0;i<9;i++)if(!board[i]){
+  board[i]=m;const r=winner(board);board[i]='';
+  if(r&&r.w===m)return i;}return -1;};
+ let m=tryMark('O');if(m>=0)return m;
+ m=tryMark('X');if(m>=0)return m;
+ if(!board[4])return 4;
+ const free=[0,2,6,8,1,3,5,7].filter(i=>!board[i]);
+ return free[Math.floor(Math.random()*free.length)];}
+start();
+</script></body></html>
